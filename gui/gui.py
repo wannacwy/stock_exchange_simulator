@@ -3,7 +3,6 @@
 # gui
 import tkinter as tk
 from tkinter import messagebox
-import csv
 import pandas as pd
 
 
@@ -11,13 +10,13 @@ class login_register_gui():
     def __init__(self):
         self.User = None
         self.Password = None
-        file = pd.read_csv("data/accounts.csv")
-        self.file = file.to_dict(orient='list')
+        self.df = pd.read_csv("data/accounts.csv", dtype=str)
+        self.file = self.df.to_dict(orient='list')
 
 
-    def save_details(self):
-        User = str(self.User.get())
-        Password = str(self.Password.get())
+    def login_details(self):
+        User = self.User.get()
+        Password = self.Password.get()
         if User == "" or Password == "":
             messagebox.showerror("Error", "Please fill in both fields.")
         else:
@@ -28,6 +27,23 @@ class login_register_gui():
                 else:
                     messagebox.showinfo("Error", "Incorrect password.")
 
+
+    def register_user(self):
+        new_user = self.New_user.get()
+        new_phone = self.New_phone.get()
+        new_password = self.New_password.get()
+        if new_user == "" or new_phone == "" or new_password == "" or len(new_phone) != 10:
+            messagebox.showerror("Error", "Please fill in all fields and ensure the phone number is 10 digits.")
+        else:
+            if new_user in self.file["username"] or new_phone in self.file["phone"]:
+                messagebox.showerror("Error", "Username/Phone number already exists.")
+            else:
+                self.df.loc[len(self.df)] = [new_user, new_password, "user", new_phone]
+                self.df.to_csv("data/accounts.csv", index=False)
+                messagebox.showinfo("Registration Successful", "Account created successfully!")
+                
+            
+            
 
                 
 
@@ -41,20 +57,25 @@ class login_register_gui():
         self.Password = tk.Entry(sim_window, show="*")
         self.Password.pack(pady=5)
 
-        save_button = tk.Button(sim_window, text="Login", command=self.save_details)
+        save_button = tk.Button(sim_window, text="Login", command=self.login_details)
         exit_button = tk.Button(sim_window, text="Back", command=lambda: (self.User.pack_forget(), self.Password.pack_forget(),save_button.pack_forget(), exit_button.pack_forget(), show(sim_window)))
         save_button.pack(pady=5)
         exit_button.pack(pady=5)
 
         
         
-        
-
-
-
     def open_register(self, sim_window):
-        # Later: open the register screen and enable user create a new account.
-        messagebox.showinfo("Register", "Register is coming soon.")
+        self.New_user = tk.Entry(sim_window)
+        self.New_user.pack(pady=5)
+        self.New_phone = tk.Entry(sim_window)
+        self.New_phone.pack(pady=5)
+        self.New_password = tk.Entry(sim_window, show="*")
+        self.New_password.pack(pady=5)
+
+        register_button = tk.Button(sim_window, text="Register", command=lambda:(self.register_user()))
+        exit_button = tk.Button(sim_window, text="Back", command=lambda: (self.New_user.pack_forget(), self.New_phone.pack_forget(), self.New_password.pack_forget(), register_button.pack_forget(), exit_button.pack_forget(), show(sim_window)))
+        register_button.pack(pady=5)
+        exit_button.pack(pady=5)
 
 
 
