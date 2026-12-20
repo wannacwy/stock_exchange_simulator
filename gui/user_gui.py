@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from tkinter import simpledialog
 import pandas as pd
 
 
@@ -13,9 +14,9 @@ def user_stocks():
     return df.values.tolist()
 
 def gui(sim_window, userdetails, back=None):
-    username = userdetails[0]
-    phonenumber = userdetails[1]
-    uid = userdetails[2]
+    username = userdetails[1]
+    phonenumber = userdetails[2]
+    uid = userdetails[0]
 
     # A bigger window, because the table does not fit in 400x300.
     sim_window.geometry("450x420")
@@ -59,13 +60,24 @@ def gui(sim_window, userdetails, back=None):
         table.insert("", "end", values=stock)
     table.pack(pady=5)
 
-    def buy():
+    def buy(bdf,df):
         selected = table.focus()   # the row the user clicked on
         if selected == "":
             messagebox.showerror("Error", "Please select a stock first.")
         else:
             stock = table.item(selected)["values"]
+            amount = simpledialog.askinteger("Quantity of Shares","Enter the amount of shares",minvalue=1)
             messagebox.showinfo("Buy", "You picked " + str(stock[0]) + " at Rs. " + str(stock[1]))
+            if uid in bdf[0]:
+                user_index = bdf["uid","qty"].index(uid,stock[0])
+                stock_index = df["qty"].index(stock[0])
+                userqty = int(bdf["qty"][user_index]) + amount
+                totalqty = int(df["qty"][stock_index]) - amount
+                
+                
+
+                    
+                    
 
 
     def logout():
@@ -74,7 +86,9 @@ def gui(sim_window, userdetails, back=None):
         if back is not None:
             back(sim_window)             # e.g. show() from gui.py
 
-    buy_button = tk.Button(frame, text="Buy", width=15, command=buy)
+    df = load_stocks()
+    bdf = user_stocks()
+    buy_button = tk.Button(frame, text="Buy", width=15, command=lambda: buy(bdf,df))
     buy_button.pack(pady=5)
 
     logout_button = tk.Button(frame, text="Logout", width=15, command=logout)
