@@ -8,10 +8,14 @@ def load_stocks():
     df = pd.read_csv("data/stocks.csv")
     return df.values.tolist()
 
+def user_stocks():
+    df = pd.read_csv("data/portfolio.csv")
+    return df.values.tolist()
 
 def gui(sim_window, userdetails, back=None):
     username = userdetails[0]
     phonenumber = userdetails[1]
+    uid = userdetails[2]
 
     # A bigger window, because the table does not fit in 400x300.
     sim_window.geometry("450x420")
@@ -62,6 +66,7 @@ def gui(sim_window, userdetails, back=None):
         else:
             stock = table.item(selected)["values"]
             messagebox.showinfo("Buy", "You picked " + str(stock[0]) + " at Rs. " + str(stock[1]))
+
 
     def logout():
         frame.destroy()                  # the whole user screen goes

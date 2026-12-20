@@ -31,7 +31,7 @@ class login_register_gui():
                     messagebox.showinfo("Login Successful", "Welcome, " + User + "!")
                     
                     if file["role"][index] == "user":
-                        userdetails = [User, file["phone"][index]]
+                        userdetails = [file["uid"][index],file["username"][index], file["phone"][index]]
                         user_gui.gui(self.sim_window, userdetails)
                         self.User.pack_forget()
                         self.Password.pack_forget()
