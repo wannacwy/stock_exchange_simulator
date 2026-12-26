@@ -7,11 +7,11 @@ import pandas as pd
 
 def load_stocks():
     df = pd.read_csv("data/stocks.csv")
-    return df.values.tolist()
+    return df
 
 def user_stocks():
     df = pd.read_csv("data/portfolio.csv")
-    return df.values.tolist()
+    return df
 
 def gui(sim_window, userdetails, back=None):
     username = userdetails[1]
@@ -60,19 +60,49 @@ def gui(sim_window, userdetails, back=None):
         table.insert("", "end", values=stock)
     table.pack(pady=5)
 
-    def buy(bdf,df):
+    def buy(udf,tdf,uid):
         selected = table.focus()   # the row the user clicked on
         if selected == "":
             messagebox.showerror("Error", "Please select a stock first.")
         else:
+            #stock selected
             stock = table.item(selected)["values"]
             amount = simpledialog.askinteger("Quantity of Shares","Enter the amount of shares",minvalue=1)
             messagebox.showinfo("Buy", "You picked " + str(stock[0]) + " at Rs. " + str(stock[1]))
-            if uid in bdf[0]:
-                user_index = bdf["uid","qty"].index(uid,stock[0])
-                stock_index = df["qty"].index(stock[0])
-                userqty = int(bdf["qty"][user_index]) + amount
-                totalqty = int(df["qty"][stock_index]) - amount
+
+            # getting its index to calculate quantity to change on both dfs
+            stock_index = tdf["qty"].index(stock[0])
+            totalqty = int(tdf["qty"][stock_index]) - amount
+            userqty = amount
+            price = tdf["name"==stock[0],"open"]
+            total = userqty * price
+            if uid in udf["uid"]:
+                if stock[0] in udf["stock"]:
+                    user_index = udf["uid","qty"].index(uid,stock[0])
+                    userqty = int(udf["qty"][user_index]) + amount                    
+                    udf.loc[udf["uid"==uid,"stock"==stock[0],"qty"]] = userqty
+                    tdf.loc[tdf["stock"==stock[0],"qty"]] = totalqty
+                    udf.to_csv("data/portfolio.csv", index=False)
+                    tdf.to_csv("data/stocks.csv", index=False)
+                else:                    
+                    udf.loc[udf[uid,stock[0],userqty,price,total]]
+                    tdf.loc[tdf["stock"==stock[0],"qty"]] = totalqty
+                    udf.to_csv("data/portfolio.csv", index=False)
+                    tdf.to_csv("data/stocks.csv", index=False)
+            else:
+                udf.loc[udf[uid,stock[0],userqty,price,total]]
+                tdf.loc[tdf["stock"==stock[0],"qty"]] = totalqty
+                udf.to_csv("data/portfolio.csv", index=False)
+                tdf.to_csv("data/stocks.csv", index=False)
+
+                    
+
+
+                
+                
+                
+                
+                
                 
                 
 
@@ -86,10 +116,12 @@ def gui(sim_window, userdetails, back=None):
         if back is not None:
             back(sim_window)             # e.g. show() from gui.py
 
-    df = load_stocks()
-    bdf = user_stocks()
-    buy_button = tk.Button(frame, text="Buy", width=15, command=lambda: buy(bdf,df))
+    tdf = load_stocks()
+    udf = user_stocks()
+    buy_button = tk.Button(frame, text="Buy", width=15, command=lambda: buy(udf,tdf,uid))
     buy_button.pack(pady=5)
+
+    
 
     logout_button = tk.Button(frame, text="Logout", width=15, command=logout)
     logout_button.pack(pady=5)

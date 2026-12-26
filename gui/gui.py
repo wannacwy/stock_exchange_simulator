@@ -5,6 +5,9 @@ import tkinter as tk
 from tkinter import messagebox
 import pandas as pd
 import gui.user_gui as user_gui
+# "as" gives the classes new names here, because login_details
+# already uses the name User for the typed username.
+from models.account import User as UserAccount, Admin as AdminAccount
 
 
 class login_register_gui():
@@ -30,13 +33,13 @@ class login_register_gui():
                 if Password == file["password"][index]:
                     messagebox.showinfo("Login Successful", "Welcome, " + User + "!")
                     
+                    # The if only picks WHICH object to make.
                     if file["role"][index] == "user":
-                        userdetails = [file["uid"][index],file["username"][index], file["phone"][index]]
-                        user_gui.gui(self.sim_window, userdetails)
-                        self.User.pack_forget()
-                        self.Password.pack_forget()
-                        self.save_button.pack_forget()
-                        self.exit_button.pack_forget()
+                        account = UserAccount(file["uid"][index], file["username"][index], file["phone"][index])
+                    else:
+                        account = AdminAccount(file["uid"][index], file["username"][index], file["phone"][index])
+                    # Polymorphism: same call, User and Admin each do their own thing.
+                    account.open_screen(self)
                 else:
                     messagebox.showinfo("Error", "Incorrect password.")
 
